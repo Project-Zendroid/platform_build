@@ -73,7 +73,7 @@ class Options(object):
           'executable -- build and run `{}` directly.'.format(
               script_name[:-3]),
           file=sys.stderr)
-    self.search_path = os.path.dirname(os.path.dirname(exec_path))
+    self.search_path = os.path.realpath(os.path.join(os.path.dirname(exec_path), '../../../../out/host/linux-x86'))
 
     self.signapk_path = "framework/signapk.jar"  # Relative to search_path
     if not os.path.exists(os.path.join(self.search_path, self.signapk_path)):
