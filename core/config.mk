@@ -216,7 +216,7 @@ include $(BUILD_SYSTEM)/project_definitions.mk
 
 BUILD_COMBOS :=$= $(BUILD_SYSTEM)/combo
 
-CLEAR_VARS :=$= $(BUILD_SYSTEM)/clear_vars.mk
+CLEAR_VARS := $(BUILD_SYSTEM)/clear_vars.mk
 
 BUILD_HOST_STATIC_LIBRARY :=$= $(BUILD_SYSTEM)/host_static_library.mk
 BUILD_HOST_SHARED_LIBRARY :=$= $(BUILD_SYSTEM)/host_shared_library.mk
@@ -238,7 +238,7 @@ BUILD_COPY_HEADERS :=$= $(BUILD_SYSTEM)/copy_headers.mk
 BUILD_NATIVE_TEST :=$= $(BUILD_SYSTEM)/native_test.mk
 BUILD_FUZZ_TEST :=$= $(BUILD_SYSTEM)/fuzz_test.mk
 
-BUILD_NOTICE_FILE :=$= $(BUILD_SYSTEM)/notice_files.mk
+BUILD_NOTICE_FILE := $(BUILD_SYSTEM)/notice_files.mk
 BUILD_SBOM_GEN :=$= $(BUILD_SYSTEM)/sbom.mk
 
 include $(BUILD_SYSTEM)/deprecation.mk
