@@ -5344,7 +5344,11 @@ $(BUILT_KERNEL_VERSION_FILE): $(foreach pair,$(my_decompress_tools),$(call word-
 $(BUILT_KERNEL_VERSION_FILE): $(EXTRACT_KERNEL) $(firstword $(INSTALLED_KERNEL_TARGET))
 	KERNEL_RELEASE=`$(EXTRACT_KERNEL) --tools $(PRIVATE_DECOMPRESS_TOOLS) --input $(firstword $(INSTALLED_KERNEL_TARGET)) \
 	  --output-release` ;\
-  if [ "$$KERNEL_RELEASE" != '$(BOARD_KERNEL_VERSION)' ]; then \
+	KERNEL_RELEASE_CLEAN=`echo "$$KERNEL_RELEASE" | sed 's/-.*$$//'` ;\
+	KERNEL_RELEASE_CLEAN1=`echo "$$KERNEL_RELEASE" | sed 's/-[^-]*$$//'` ;\
+  if [ "$$KERNEL_RELEASE" != '$(BOARD_KERNEL_VERSION)' ] && \
+     [ "$$KERNEL_RELEASE_CLEAN1" != '$(BOARD_KERNEL_VERSION)' ] && \
+     [ "$$KERNEL_RELEASE_CLEAN" != '$(BOARD_KERNEL_VERSION)' ]; then \
     echo "Specified kernel version '$(BOARD_KERNEL_VERSION)' does not match actual kernel version '$$KERNEL_RELEASE' " ; exit 1; fi;
 	echo '$(BOARD_KERNEL_VERSION)' > $@
 
