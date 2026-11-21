@@ -194,15 +194,18 @@ endef
 #   $(1): Output file
 #   $(2): The partition's staging directory
 #   $(3): Files to include in the partition
+#   $(4): Optional execution-time file lists (for generated kernel module trees)
 define write-partition-file-list
 $(1): PRIVATE_FILES := $(subst $(2)/,,$(filter $(2)/%,$(3)))
 $(1): PRIVATE_EXTRA_INSTALL_ZIPS := $(call relevant-extra-install-zips,$(filter $(2)/%,$(3)))
-$(1): $$(HOST_OUT_EXECUTABLES)/extra_install_zips_file_list $(foreach p,$(call relevant-extra-install-zips,$(filter $(2)/%,$(3))),$(call word-colon,3,$(p)))
+$(1): PRIVATE_EXTRA_FILE_LISTS := $(4)
+$(1): $$(HOST_OUT_EXECUTABLES)/extra_install_zips_file_list $(foreach p,$(call relevant-extra-install-zips,$(filter $(2)/%,$(3))),$(call word-colon,3,$(p))) $(4)
 	@echo Writing $$@
 	rm -f $$@
 	echo -n > $$@
 	$$(foreach f,$$(PRIVATE_FILES),echo "$$(f)" >> $$@$$(newline))
 	$$(HOST_OUT_EXECUTABLES)/extra_install_zips_file_list $(2) $$(PRIVATE_EXTRA_INSTALL_ZIPS) >> $$@
+	$$(if $$(PRIVATE_EXTRA_FILE_LISTS),cat $$(PRIVATE_EXTRA_FILE_LISTS) >> $$@)
 endef
 
 # -----------------------------------------------------------------
@@ -4217,7 +4220,7 @@ INTERNAL_VENDOR_DLKMIMAGE_FILES := \
 INSTALLED_FILES_FILE_VENDOR_DLKM := $(PRODUCT_OUT)/installed-files-vendor_dlkm.txt
 INSTALLED_FILES_JSON_VENDOR_DLKM := $(INSTALLED_FILES_FILE_VENDOR_DLKM:.txt=.json)
 $(INSTALLED_FILES_FILE_VENDOR_DLKM): .KATI_IMPLICIT_OUTPUTS := $(INSTALLED_FILES_JSON_VENDOR_DLKM)
-$(INSTALLED_FILES_FILE_VENDOR_DLKM) : $(INTERNAL_VENDOR_DLKMIMAGE_FILES) $(FILESLIST) $(FILESLIST_UTIL)
+$(INSTALLED_FILES_FILE_VENDOR_DLKM) : $(INTERNAL_VENDOR_DLKMIMAGE_FILES) $(FILESLIST) $(FILESLIST_UTIL) $(BOARD_VENDOR_DLKM_EXTRA_FILE_LISTS)
 	@echo Installed file list: $@
 	mkdir -p $(dir $@)
 	rm -f $@
@@ -4244,9 +4247,9 @@ define build-vendor_dlkmimage-target
   $(call assert-max-image-size,$(INSTALLED_VENDOR_DLKMIMAGE_TARGET),$(BOARD_VENDOR_DLKMIMAGE_PARTITION_SIZE))
 endef
 
-$(eval $(call write-partition-file-list,$(vendor_dlkmimage_intermediates)/file_list.txt,$(TARGET_OUT_VENDOR_DLKM),$(INTERNAL_VENDOR_DLKMIMAGE_FILES)))
+$(eval $(call write-partition-file-list,$(vendor_dlkmimage_intermediates)/file_list.txt,$(TARGET_OUT_VENDOR_DLKM),$(INTERNAL_VENDOR_DLKMIMAGE_FILES),$(BOARD_VENDOR_DLKM_EXTRA_FILE_LISTS)))
 # Used by soong sandwich to request the staging dir be built
-$(vendor_dlkmimage_intermediates)/staging_dir.stamp: $(filter $(TARGET_OUT_VENDOR_DLKM)/%,$(INTERNAL_VENDOR_DLKMIMAGE_FILES))
+$(vendor_dlkmimage_intermediates)/staging_dir.stamp: $(filter $(TARGET_OUT_VENDOR_DLKM)/%,$(INTERNAL_VENDOR_DLKMIMAGE_FILES)) $(BOARD_VENDOR_DLKM_EXTRA_FILE_LISTS)
 	touch $@
 
 # We just build this directly to the install location.
